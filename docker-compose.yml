@@ -1,7 +1,7 @@
 services:
   bot:
     build: .
-    image: dctempvoice:latest
+    image: kidilias/dc-tempvoice:latest
     env_file: .env
     environment:
       # Container-specific values override the local .env.
