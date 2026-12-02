@@ -4,6 +4,7 @@
   "description": "A Discord bot that creates temporary voice channels from a lobby and renames them after the activity being played",
   "license": "MIT",
   "private": true,
+  "packageManager": "pnpm@10.34.5",
   "type": "module",
   "engines": {
     "node": ">=24"

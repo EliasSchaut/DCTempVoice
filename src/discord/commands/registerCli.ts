@@ -1,5 +1,5 @@
 /**
- * Registers the slash commands without starting the bot: `npm run commands:register`.
+ * Registers the slash commands without starting the bot: `pnpm commands:register`.
  * Uses DISCORD_TOKEN and (optionally) DISCORD_DEV_GUILD_ID from the environment.
  */
 import { REST, Routes, type APIApplication } from 'discord.js';

@@ -60,7 +60,7 @@ Options: `name-template`, `activity-name-template`, `placement`, `category`, `so
 ### Docker (recommended)
 
 ```sh
-cp .env.example .env   # fill in DISCORD_TOKEN etc.
+cp .env.example .env  # fill in DISCORD_TOKEN etc.
 docker compose up -d --build
 docker compose logs -f
 ```
@@ -69,25 +69,25 @@ The SQLite database lives in the `tempvoice-data` volume. The container runs as 
 
 ### Locally
 
-Requires Node.js 24+.
+Requires Node.js 24+ and pnpm (`corepack enable` picks the version pinned in `package.json`).
 
 ```sh
-npm ci
+pnpm install
 cp .env.example .env
-npm run dev            # watch mode
+pnpm dev  # watch mode
 # or
-npm run build && npm start
+pnpm build && pnpm start
 ```
 
 ## Development
 
 ```sh
-npm test               # unit tests (Vitest)
-npm run typecheck
-npm run lint
-npm run format
-npm run db:generate    # create a migration after changing src/db/schema.ts
-npm run commands:register  # register slash commands without starting the bot
+pnpm test               # unit tests (Vitest)
+pnpm typecheck
+pnpm lint
+pnpm format
+pnpm db:generate        # create a migration after changing src/db/schema.ts
+pnpm commands:register  # register slash commands without starting the bot
 ```
 
 ## License

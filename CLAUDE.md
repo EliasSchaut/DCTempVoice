@@ -9,18 +9,20 @@ The user writes prompts in German, but **everything in the repository must be in
 ## Commands
 
 ```sh
-npm run dev                 # run with tsx in watch mode (loads .env if present)
-npm run build && npm start  # compile to dist/ and run
-npm test                    # all unit tests (Vitest)
-npx vitest run src/tempvoice/activityResolver.test.ts   # single test file
-npx vitest run -t "breaks ties"                         # tests matching a name
-npm run typecheck           # tsc --noEmit (includes test files)
-npm run lint                # ESLint, typescript-eslint strictTypeChecked
-npm run format              # Prettier
-npm run db:generate         # generate a Drizzle migration after editing src/db/schema.ts
-npm run commands:register   # register slash commands without starting the bot
+pnpm dev                                                # run with tsx in watch mode (loads .env if present)
+pnpm build && pnpm start                                # compile to dist/ and run
+pnpm test                                               # all unit tests (Vitest)
+pnpm vitest run src/tempvoice/activityResolver.test.ts  # single test file
+pnpm vitest run -t "breaks ties"                        # tests matching a name
+pnpm typecheck                                          # tsc --noEmit (includes test files)
+pnpm lint                                               # ESLint, typescript-eslint strictTypeChecked
+pnpm format                                             # Prettier
+pnpm db:generate                                        # generate a Drizzle migration after editing src/db/schema.ts
+pnpm commands:register                                  # register slash commands without starting the bot
 docker compose up -d --build
 ```
+
+Package manager is pnpm (version pinned via `packageManager`; use `corepack enable`). Packages allowed to run install scripts are listed in `pnpm-workspace.yaml` (`onlyBuiltDependencies`) – add new native deps there.
 
 TypeScript is pinned to `~6.0` because typescript-eslint does not support TS 7 yet.
 
