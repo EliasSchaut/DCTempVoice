@@ -22,7 +22,7 @@ pnpm commands:register                                  # register slash command
 docker compose up -d --build
 ```
 
-Package manager is pnpm (version pinned via `packageManager`; use `corepack enable`). Packages allowed to run install scripts are listed in `pnpm-workspace.yaml` (`onlyBuiltDependencies`) – add new native deps there.
+Package manager is pnpm (version pinned via `packageManager`; use `corepack enable`). Packages allowed to run install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml` – add new native deps there. pnpm 12 refuses package versions published less than a day ago (`minimumReleaseAge`); if an install fails because of that, use an older version instead of disabling the policy.
 
 Shared WebStorm settings are committed in `.idea/` (ESLint + Prettier on save, pnpm run configurations in `.idea/runConfigurations/`); user-specific files are excluded by `.idea/.gitignore`. Keep new npm scripts and run configurations in sync.
 

@@ -4,7 +4,7 @@
   "description": "A Discord bot that creates temporary voice channels from a lobby and renames them after the activity being played",
   "license": "MIT",
   "private": true,
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@12.25.1",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -37,7 +37,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
-    "globals": "^17.15.0",
+    "globals": "^17.0.0",
     "pino-pretty": "^13.2.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
