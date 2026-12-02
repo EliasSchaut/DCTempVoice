@@ -1,0 +1,15 @@
+services:
+  bot:
+    build: .
+    image: dctempvoice:latest
+    env_file: .env
+    environment:
+      # Container-specific values override the local .env.
+      DATABASE_PATH: /data/tempvoice.db
+      LOG_PRETTY: 'false'
+    volumes:
+      - tempvoice-data:/data
+    restart: unless-stopped
+
+volumes:
+  tempvoice-data:
