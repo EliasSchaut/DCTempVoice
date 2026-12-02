@@ -2,28 +2,45 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project status
-
-The repository is currently empty apart from README, LICENSE and a Node `.gitignore`. No package.json, build setup or source code exists yet. Once the project is scaffolded, add the actual build/lint/test/run commands (including how to run a single test) to this file.
-
 ## Language convention
 
-The user writes prompts in German, but **everything in the repository must be in English**: code, identifiers, comments, documentation, log messages, and commit messages.
+The user writes prompts in German, but **everything in the repository must be in English**: code, identifiers, comments, documentation, log messages, and commit messages (Conventional Commits style).
 
-## What the bot does
+## Commands
 
-DCTempVoice is a Discord bot written in TypeScript (Node.js) that manages temporary voice channels:
+```sh
+npm run dev                 # run with tsx in watch mode (loads .env if present)
+npm run build && npm start  # compile to dist/ and run
+npm test                    # all unit tests (Vitest)
+npx vitest run src/tempvoice/activityResolver.test.ts   # single test file
+npx vitest run -t "breaks ties"                         # tests matching a name
+npm run typecheck           # tsc --noEmit (includes test files)
+npm run lint                # ESLint, typescript-eslint strictTypeChecked
+npm run format              # Prettier
+npm run db:generate         # generate a Drizzle migration after editing src/db/schema.ts
+npm run commands:register   # register slash commands without starting the bot
+docker compose up -d --build
+```
 
-1. **Lobby join → create channel.** When a member joins a configured "lobby" voice channel in a guild, the bot creates a new voice channel and moves the member into it.
-2. **Numbered default names.** New channels are named from a configurable base expression plus a running number, e.g. `Game 1`, `Game 2`, …
-3. **Rename on activity.** When members in a temporary channel start an activity (e.g. a game), the channel is renamed to that activity.
-4. **Conflict resolution.** If members in the same channel have different activities, the name is chosen by majority; on a tie, the activity that was present first wins.
-5. **Temporary.** Channels are temporary (per README), i.e. they are cleaned up when they become empty.
+TypeScript is pinned to `~6.0` because typescript-eslint does not support TS 7 yet.
 
-## Discord-specific constraints to design around
+## Architecture
 
-- **Gateway intents:** voice state tracking needs `Guilds` + `GuildVoiceStates`; activity detection needs `GuildPresences`, which is a *privileged* intent that must also be enabled in the Discord Developer Portal.
-- **Bot permissions:** `ManageChannels` (create/rename/delete) and `MoveMembers` (move from lobby into the new channel), in the lobby's category.
-- **Rename rate limit:** Discord allows only about 2 channel name changes per 10 minutes per channel. Renames must therefore be debounced/coalesced and the "desired name" tracked separately from the "applied name", rather than renaming on every presence update.
-- **Activity filtering:** presences contain non-game activities (custom status, Spotify/listening, streaming). Only relevant activity types (primarily `Playing`) should drive renames.
-- **State tracking:** the bot must remember which channels it created (and their number/base name) so it only renames/deletes its own channels and can reuse freed numbers.
+Discord.js v14 bot (Node 24, ESM, strict TS) that creates temp voice channels from lobby channels, renames them after the dominant game and deletes them when empty. Wiring happens in `src/index.ts` (manual dependency injection, no framework).
+
+- **`src/tempvoice/`** – domain logic. Pure, unit-tested modules (`activityResolver`, `numberAllocator`, `positionPlanner`, `nameFormatter`, `renameScheduler`, `guildLock`) have no Discord I/O. `tempChannelService.ts` is the only place that creates/moves/renames/deletes channels.
+- **`src/discord/`** – client setup, thin event handlers (`events/`) delegating to the service, and the `/tempvoice` command (`commands/`).
+- **`src/db/`** – Drizzle + better-sqlite3. Migrations in `drizzle/` are applied automatically on startup (`openDatabase`); the folder is resolved relative to the compiled file, so it must ship next to `dist/`.
+
+Key cross-cutting decisions:
+
+- **Config merge:** lobby settings = DB row (`lobbies`, set via slash commands) ∪ env defaults (`DEFAULT_*`). `null` columns mean "use env default". Env lobbies (`DEFAULT_LOBBY_CHANNEL_IDS`) have no row unless overridden; a row with `enabled = false` disables an env lobby for that guild. See `LobbyConfigService`.
+- **Rename rate limit:** Discord allows ~2 channel renames per 10 min. Never call `setName` directly; go through `TempChannelService.refreshName` → `RenameScheduler`, which debounces, coalesces to the latest desired name and tracks the budget. The REST client is configured with `rejectOnRateLimit` for `PATCH /channels/:id` so a 429 surfaces as `RateLimitError` instead of blocking the queue.
+- **Activity choice:** only `ActivityType.Playing` counts; majority wins, ties go to the activity first seen in the channel (`ActivityTracker`), then earliest start, then name.
+- **Temp channel state** lives in `temp_channels` (channel id, lobby, number). Numbers are per lobby and the lowest free one is reused. `reconcile()` runs on `clientReady` to adopt/clean up channels after a restart.
+- **Concurrency:** channel creation (number allocation + create + positioning) is serialised per guild with `KeyedLock`.
+- **Positioning:** `planChannelOrder` computes the order of all voice channels in the target parent; the block of a lobby's temp channels goes below the lobby (or at the end of the category) and is applied with one bulk `setPositions` call.
+
+## Discord requirements
+
+Gateway intents `Guilds`, `GuildVoiceStates`, `GuildPresences` (privileged – must be enabled in the Developer Portal). Bot permissions: View Channels, Manage Channels, Move Members, Connect.
