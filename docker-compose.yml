@@ -1,7 +1,11 @@
 services:
   bot:
-    build: .
+    build:
+      context: .
+      platforms:
+        - linux/amd64
     image: kidilias/dc-tempvoice:latest
+    platform: linux/amd64
     env_file: .env
     environment:
       # Container-specific values override the local .env.
