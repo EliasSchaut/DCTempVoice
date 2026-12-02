@@ -159,5 +159,3 @@ vite.config.ts.timestamp-*
 # Local SQLite database
 data/
 
-# JetBrains IDE
-.idea/

@@ -24,6 +24,8 @@ docker compose up -d --build
 
 Package manager is pnpm (version pinned via `packageManager`; use `corepack enable`). Packages allowed to run install scripts are listed in `pnpm-workspace.yaml` (`onlyBuiltDependencies`) – add new native deps there.
 
+Shared WebStorm settings are committed in `.idea/` (ESLint + Prettier on save, pnpm run configurations in `.idea/runConfigurations/`); user-specific files are excluded by `.idea/.gitignore`. Keep new npm scripts and run configurations in sync.
+
 TypeScript is pinned to `~6.0` because typescript-eslint does not support TS 7 yet.
 
 ## Architecture

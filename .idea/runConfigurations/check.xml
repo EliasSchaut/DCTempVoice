@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="check (typecheck + lint + test)" type="CompoundRunConfigurationType">
+    <toRun name="typecheck" type="js.build_tools.npm" />
+    <toRun name="lint" type="js.build_tools.npm" />
+    <toRun name="test" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>
