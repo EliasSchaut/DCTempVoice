@@ -19,7 +19,7 @@ const snowflakeList = z
   .pipe(z.array(snowflake));
 
 const envSchema = z.object({
-  DISCORD_TOKEN: z.string().min(1, 'is required'),
+  DISCORD_TOKEN: z.string({ error: 'is required' }).min(1, 'is required'),
   DISCORD_DEV_GUILD_ID: blank(snowflake.optional()),
 
   DEFAULT_LOBBY_CHANNEL_IDS: snowflakeList,
